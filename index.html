@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pakistan Prize Box | پاکستان پرائز باکس</title>
+    <style>
+        /* 
+        ========================================
+        CSS STYLES - PROFESSIONAL & RESPONSIVE
+        ========================================
+        */
+        :root {
+            --bg-black: #0A0A0A;
+            --card-gray: #1A1A1A;
+            --green-main: #00C853;
+            --green-hover: #00E676;
+            --gold-accent: #F0B90B;
+            --white: #FFFFFF;
+            --text-gray: #B0B0B0;
+            --red-error: #FF5252;
+            --nav-height: 60px;
+            --header-height: 60px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .text-green { color: var(--green-main); }
+        .text-gold { color: var(--gold-accent); }
+        .btn-green { background: var(--green-main); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; }
+        .btn-green:hover { background: var(--green-hover); transform: translateY(-2px); }
+        .btn-green:disabled { background: #333; cursor: not-allowed; }
+        .btn-gold { background: var(--gold-accent); color: black; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; }
+        .card { background: var(--card-gray); border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+
+        /* Loading Overlay */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 9999; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .spinner {
+            border: 5px solid #333; border-top: 5px solid var(--green-main); 
+            border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Header */
+        header {
+            background: #000;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 2px solid var(--green-main);
+        }
+
+        .logo { font-size: 1.2rem; font-weight: 800; color: var(--white); }
+        .hamburger { font-size: 24px; cursor: pointer; margin-right: 15px; }
+
+        /* Side Menu */
+        #sideMenu {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background: var(--card-gray);
+            z-index: 2000;
+            transition: 0.3s ease;
+            overflow-y: auto;
+            padding-top: 20px;
+            border-right: 2px solid var(--green-main);
+        }
+        #sideMenu.active { left: 0; }
+        .menu-item { padding: 15px 25px; border-bottom: 1px solid #222; display: block; color: white; text-decoration: none; cursor: pointer; }
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1500;
+            display: none;
+        }
+
+        /* Bottom Navigation */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: #000;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+            z-index: 1000;
+        }
+        .nav-btn { text-align: center; color: var(--text-gray); flex: 1; font-size: 0.7rem; cursor: pointer; }
+        .nav-btn.active { color: var(--green-main); border-top: 3px solid var(--green-main); padding-top: 5px; }
+        .nav-btn i { font-size: 1.2rem; display: block; margin-bottom: 2px; }
+
+        /* Page Container */
+        .page {
+            padding: 75px 15px 80px 15px;
+            min-height: 100vh;
+            display: none;
+        }
+        .page.active { display: block; }
+
+        /* Auth Screen */
+        #auth-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        .auth-card { background: var(--card-gray); padding: 30px 20px; border-radius: 15px; border: 1px solid var(--green-main); }
+        .auth-input { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #444; background: #000; color: white; }
+
+        /* Dashboard Items */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: var(--card-gray); padding: 15px; border-radius: 12px; text-align: center; border-bottom: 3px solid var(--gold-accent); }
+        .stat-val { font-size: 1.5rem; font-weight: bold; color: var(--gold-accent); }
+        .stat-label { font-size: 0.8rem; color: var(--text-gray); }
+
+        .ticker { background: #111; overflow: hidden; padding: 5px 0; border-bottom: 1px solid #222; }
+        .ticker-text { white-space: nowrap; animation: scrollText 20s linear infinite; font-size: 0.85rem; color: var(--green-main); }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* Task System */
+        .task-card { background: var(--card-gray); padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 5px solid var(--green-main); }
+        .task-reward { font-weight: bold; color: var(--gold-accent); }
+        .locked-task { filter: grayscale(1); opacity: 0.7; }
+        .timer-badge { background: #333; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+
+        /* Quiz UI & Modals */
+        .quiz-container { text-align: right; direction: rtl; }
+        .quiz-option { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: #222; border: 1px solid #444; color: white; text-align: right; border-radius: 8px; cursor: pointer; }
+        .quiz-option:hover { background: #333; }
+        .correct { background: var(--green-main) !important; color: white; }
+        .wrong { background: var(--red-error) !important; color: white; }
+
+        #gameArea { position: relative; width: 300px; height: 300px; background: #000; border: 2px solid var(--green-main); margin: 20px auto; border-radius: 10px; overflow: hidden; }
+        #coin { position: absolute; font-size: 30px; cursor: pointer; transition: 0.1s; user-select: none; }
+
+        /* Prize Box Animation */
+        .prize-box-container { text-align: center; padding: 30px 0; }
+        #prizeBoxImg { font-size: 100px; cursor: pointer; transition: 0.3s; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .shake { animation: shake 0.5s infinite !important; }
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 50% { transform: translate(1px, -1px) rotate(1deg); } 100% { transform: translate(1px, 1px) rotate(0deg); } }
+
+        /* Lucky Wheel */
+        .wheel-container { position: relative; width: 250px; height: 250px; margin: 20px auto; }
+        #wheel { width: 100%; height: 100%; border-radius: 50%; border: 10px solid #333; position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .wheel-pin { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 20px; height: 30px; background: red; z-index: 10; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+        /* Progress Bars */
+        .progress-container { background: #333; border-radius: 10px; height: 10px; width: 100%; margin: 10px 0; }
+        .progress-bar { background: var(--green-main); height: 100%; border-radius: 10px; width: 0%; transition: width 0.5s; }
+
+        /* Ad Containers */
+        .ad-container { border: 2px dashed #444; margin: 15px 0; display: flex; align-items: center; justify-content: center; background: #111; color: #555; position: relative; }
+        .ad-728x90 { width: 100%; height: 90px; }
+        .ad-300x250 { width: 300px; height: 250px; margin: 15px auto; }
+        .ad-label { position: absolute; top: 2px; left: 5px; font-size: 10px; }
+
+        /* Withdraw Lock Overlay */
+        .lock-overlay { text-align: center; padding: 40px 20px; background: rgba(0,0,0,0.9); border-radius: 15px; }
+        .lock-icon { font-size: 50px; color: var(--red-error); margin-bottom: 20px; }
+
+        /* Leaderboard Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; color: var(--green-main); border-bottom: 1px solid #444; padding: 10px; }
+        td { padding: 10px; border-bottom: 1px solid #222; }
+        .user-row-highlight { background: rgba(0, 200, 83, 0.1); border: 1px solid var(--green-main); }
+
+        /* FAQ Accordion */
+        .faq-item { background: #1a1a1a; margin-bottom: 10px; border-radius: 8px; }
+        .faq-question { padding: 15px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; }
+        .faq-answer { padding: 0 15px 15px 15px; color: var(--text-gray); display: none; }
+
+        /* Footer */
+        footer { background: #050505; padding: 40px 20px 100px 20px; border-top: 1px solid #222; }
+        .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .footer-col h4 { color: var(--green-main); margin-bottom: 15px; }
+        .footer-col a { display: block; color: var(--text-gray); text-decoration: none; font-size: 0.9rem; margin-bottom: 8px; }
+
+        /* Confetti */
+        .confetti { position: fixed; width: 10px; height: 10px; background: #f00; z-index: 5000; }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; color: var(--green-main);">Connecting to Server...</p>
+    </div>
+
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-screen" class="hidden">
+        <div id="auth-container">
+            <h1 class="text-gold" style="margin-bottom: 5px;">Pakistan Prize Box</h1>
+            <h2 style="margin-bottom: 25px;">پاکستان پرائز باکس</h2>
+            
+            <!-- Login Form -->
+            <div id="login-form" class="auth-card">
+                <h3 style="margin-bottom: 20px;">Welcome Back</h3>
+                <input type="email" id="login-email" class="auth-input" placeholder="Email Address">
+                <input type="password" id="login-pass" class="auth-input" placeholder="Password">
+                <button onclick="handleLogin()" class="btn-green">LOG IN</button>
+                <p style="margin-top: 20px; color: #888;">New here? <a href="#" onclick="toggleAuth(false)" style="color: var(--green-main);">Register Now</a></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="auth-card hidden">
+                <h3 style="margin-bottom: 20px;">Create Account</h3>
+                <input type="text" id="reg-name" class="auth-input" placeholder="Full Name">
+                <input type="email" id="reg-email" class="auth-input" placeholder="Email Address">
+                <input type="password" id="reg-pass" class="auth-input" placeholder="Password (Min 6 chars)">
+                <input type="password" id="reg-confirm" class="auth-input" placeholder="Confirm Password">
+                <button onclick="handleRegister()" class="btn-green">REGISTER</button>
+                <p style="margin-top: 20px; color: #888;">Already have an account? <a href="#" onclick="toggleAuth(true)" style="color: var(--green-main);">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div id="app-structure" class="hidden">
+        <header>
+            <div class="hamburger" onclick="toggleMenu(true)">☰</div>
+            <div class="logo">🎁 Pakistan Prize Box</div>
+            <div id="user-display" style="margin-left: auto; font-size: 0.8rem; text-align: right;">
+                <span id="display-name" class="text-gold">User</span><br>
+                <span onclick="logout()" style="color: var(--red-error); cursor: pointer;">Logout</span>
+            </div>
+        </header>
+
+        <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu(false)"></div>
+        <div id="sideMenu">
+            <div style="padding: 20px; border-bottom: 1px solid #333;">
+                <h3 class="text-green">Menu</h3>
+            </div>
+            <div class="menu-item" onclick="navigate('home')">🏠 Home</div>
+            <div class="menu-item" onclick="navigate('tasks')">📝 Daily Tasks</div>
+            <div class="menu-item" onclick="navigate('prize')">🎁 Prize Box</div>
+            <div class="menu-item" onclick="navigate('leaderboard')">🏆 Leaderboard</div>
+            <div class="menu-item" onclick="navigate('referral')">👥 Refer & Earn</div>
+            <div class="menu-item" onclick="navigate('withdraw')">💰 Withdraw Cash</div>
+            <div class="menu-item" onclick="navigate('how')">📖 How It Works</div>
+            <div class="menu-item" onclick="navigate('faq')">❓ FAQ</div>
+            <div class="menu-item" onclick="navigate('about')">ℹ️ About Us</div>
+            <div class="menu-item" onclick="navigate('contact')">📧 Contact Us</div>
+            <div class="menu-item" onclick="navigate('privacy')">🔒 Privacy Policy</div>
+            <div class="menu-item" onclick="navigate('terms')">⚖️ Terms & Conditions</div>
+        </div>
+
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="ticker">
+                <div class="ticker-text" id="withdrawal-ticker">
+                    ✅ Ahmed just withdrew Rs. 15,400! | ✅ Fatima earned 250 points! | ✅ Ali just opened a Prize Box and won Rs. 100! | ✅ Sara referred a friend!
+                </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h2>Asalam-o-Alaikum, <span id="welcome-name" class="text-green">User</span>! 👋</h2>
+                <p style="color: var(--text-gray); font-size: 0.9rem;">Mehnat Karen, Inaam Payen — Halal Earning.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-val" id="stat-points">0</div>
+                    <div class="stat-label">Total Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="stat-boxes">0</div>
+                    <div class="stat-label">Prize Boxes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="stat-pkr">0</div>
+                    <div class="stat-label">Balance (PKR)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="stat-refs">0/5</div>
+                    <div class="stat-label">Referrals</div>
+                </div>
+            </div>
+
+            <div class="card" style="border: 1px solid var(--green-main);">
+                <div class="flex-between">
+                    <div>
+                        <h4 class="text-green">Daily Check-in Bonus</h4>
+                        <p style="font-size: 0.8rem;">Claim Rs. 5 every 24 hours.</p>
+                    </div>
+                    <button id="daily-bonus-btn" onclick="claimDailyBonus()" class="btn-green" style="width: auto; padding: 8px 15px;">Claim</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="flex-between">
+                    <h4>Next Prize Box</h4>
+                    <span id="box-progress-text" style="font-size: 0.8rem;">0/500 Pts</span>
+                </div>
+                <div class="progress-container">
+                    <div id="box-progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="ad-container ad-728x90">
+                <span class="ad-label">Sponsored</span>
+                <p>Advertisement Space</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0;">
+                <button onclick="navigate('tasks')" class="btn-green" style="font-size: 0.7rem; padding: 10px 5px;">📝 TASKS</button>
+                <button onclick="navigate('prize')" class="btn-gold" style="font-size: 0.7rem; padding: 10px 5px;">🎁 PRIZE</button>
+                <button onclick="navigate('withdraw')" class="btn-green" style="font-size: 0.7rem; padding: 10px 5px;">💰 CASH</button>
+            </div>
+
+            <h3 style="margin-bottom: 15px;">Trustworthy Reviews</h3>
+            <div class="card" style="font-style: italic; font-size: 0.9rem;">
+                "Alhamdulillah, best platform for students. I earned Rs. 500 in my first week!" - <strong>Kamran A.</strong>
+            </div>
+            <div class="card" style="font-style: italic; font-size: 0.9rem;">
+                "Halal kamai hai, tasks simple hain. EasyPaisa withdrawal received." - <strong>Zoya K.</strong>
+            </div>
+        </div>
+
+        <!-- TASKS PAGE -->
+        <div id="tasks" class="page">
+            <h2 class="text-green">Daily Tasks</h2>
+            <p style="color: var(--text-gray); margin-bottom: 20px;">Complete these tasks to earn points. Each task resets in 24 hours.</p>
+
+            <div id="task-card-1" class="task-card">
+                <div class="flex-between">
+                    <div><h4>📝 Daily Urdu Quiz</h4><span class="task-reward">+30 Points</span></div>
+                    <div id="status-1"><button onclick="startQuiz()" class="btn-green" style="width: auto;">Start</button></div>
+                </div>
+            </div>
+
+            <div id="task-card-2" class="task-card">
+                <div class="flex-between">
+                    <div><h4>🎮 Catch the Coin</h4><span class="task-reward">+15 Points</span></div>
+                    <div id="status-2"><button onclick="startGame()" class="btn-green" style="width: auto;">Play</button></div>
+                </div>
+            </div>
+
+            <div id="task-card-3" class="task-card">
+                <div class="flex-between">
+                    <div><h4>✍️ Market Survey</h4><span class="task-reward">+20 Points</span></div>
+                    <div id="status-3"><button onclick="startSurvey()" class="btn-green" style="width: auto;">Start</button></div>
+                </div>
+            </div>
+
+            <div id="task-card-4" class="task-card">
+                <div class="flex-between">
+                    <div><h4>🔤 Word Scramble</h4><span class="task-reward">+15 Points</span></div>
+                    <div id="status-4"><button onclick="startScramble()" class="btn-green" style="width: auto;">Start</button></div>
+                </div>
+            </div>
+
+            <div id="task-card-5" class="task-card">
+ 
